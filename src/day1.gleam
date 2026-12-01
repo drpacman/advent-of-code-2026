@@ -1,3 +1,4 @@
+import gleam/function.{identity}
 import gleam/int
 import gleam/io
 import gleam/list
@@ -21,17 +22,10 @@ fn result(input) {
 
 pub fn main() -> Nil {
   let assert Ok(text) = simplifile.read(from: "input/day1.txt")
-  let ids: List(Int) =
-    string.split(text, "\n")
-    |> list.map(fn(str) {
-      case int.parse(str) {
-        Ok(n) -> n
-        _ -> panic
-      }
-    })
+  let assert Ok(ids) = string.split(text, "\n") |> list.try_map(int.parse)
   let sorted =
     list.sort(ids, int.compare)
-    |> list.chunk(by: fn(x) { x })
+    |> list.chunk(identity)
     |> list.sort(compare_list_length)
 
   io.println("Part 1:" <> result(list.reverse(sorted)))
