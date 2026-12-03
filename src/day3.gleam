@@ -54,8 +54,8 @@ fn count_squares_for_position(
       _ -> 1
     }
     count
-    + int.range(0, max_rotations, 0, fn(count, rotation) {
-      case check_square(grid, x, y, size, rotation) {
+    + int.range(0, max_rotations, 0, fn(count, rotations) {
+      case check_square(grid, x, y, size, rotations) {
         True -> count + 1
         _ -> count
       }
