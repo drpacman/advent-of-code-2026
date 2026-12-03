@@ -3,7 +3,6 @@ import gleam/int
 import gleam/io
 import gleam/list
 import gleam/order
-import gleam/result
 import gleam/string
 import simplifile
 
@@ -12,12 +11,8 @@ fn compare_list_length(a, b) -> order.Order {
 }
 
 fn result(input) {
-  list.take(input, 3)
-  |> list.fold(1, fn(acc, a) {
-    let x = list.first(a)
-    result.unwrap(x, 1) * acc
-  })
-  |> int.to_string
+  let assert [[a, ..], [b, ..], [c, ..], ..] = list.take(input, 3)
+  a * b * c
 }
 
 pub fn main() -> Nil {
@@ -28,6 +23,6 @@ pub fn main() -> Nil {
     |> list.chunk(identity)
     |> list.sort(compare_list_length)
 
-  io.println("Part 1:" <> result(list.reverse(sorted)))
-  io.println("Part 2:" <> result(sorted))
+  io.println("Part 1:" <> int.to_string(result(list.reverse(sorted))))
+  io.println("Part 2:" <> int.to_string(result(sorted)))
 }
