@@ -49,13 +49,13 @@ fn count_squares_for_position(
   rotate: Bool,
 ) -> Int {
   int.range(1, grid_size, 0, fn(count, size) {
-    let rotations = case rotate {
+    let max_rotations = case rotate {
       True -> size
       _ -> 1
     }
     count
-    + int.range(0, rotations, 0, fn(count, offset) {
-      case check_square(grid, x, y, size, offset) {
+    + int.range(0, max_rotations, 0, fn(count, rotation) {
+      case check_square(grid, x, y, size, rotation) {
         True -> count + 1
         _ -> count
       }
@@ -68,13 +68,13 @@ fn check_square(
   x: Int,
   y: Int,
   size: Int,
-  offset: Int,
+  rotations: Int,
 ) -> Bool {
   let corners = [
     #(x, y),
-    #(x + size - offset, y + offset),
-    #(x + size - 2 * offset, y + size),
-    #(x - offset, y + size - offset),
+    #(x + size - rotations, y + rotations),
+    #(x + size - 2 * rotations, y + size),
+    #(x - rotations, y + size - rotations),
   ]
   list.all(corners, fn(p) { dict.has_key(grid, p) })
 }
