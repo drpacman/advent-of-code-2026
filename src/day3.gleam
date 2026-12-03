@@ -33,11 +33,9 @@ fn count_squares(
   grid_size: Int,
   rotate: Bool,
 ) -> Int {
-  int.range(0, grid_size, 0, fn(count, y) {
+  list.fold(dict.keys(grid), 0, fn(count, point) {
     count
-    + int.range(0, grid_size, 0, fn(count, x) {
-      count + count_squares_for_position(grid, x, y, grid_size, rotate)
-    })
+    + count_squares_for_position(grid, point.0, point.1, grid_size, rotate)
   })
 }
 
