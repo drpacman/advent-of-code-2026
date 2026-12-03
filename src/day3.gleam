@@ -8,21 +8,25 @@ import simplifile
 type Point =
   #(Int, Int)
 
+fn convert_lists_to_set(lists: List(List(Bool))) {
+  lists_to_set(lists, 0, set.new())
+}
+
 fn lists_to_set(
   lists: List(List(Bool)),
-  row_number: Int,
+  y: Int,
   result: set.Set(Point),
 ) -> set.Set(Point) {
   case lists {
     [row, ..rest] -> {
       let updated =
-        list.index_fold(row, result, fn(result, value, col) {
+        list.index_fold(row, result, fn(result, value, x) {
           case value {
-            True -> set.insert(result, #(col, row_number))
+            True -> set.insert(result, #(x, y))
             _ -> result
           }
         })
-      lists_to_set(rest, row_number + 1, updated)
+      lists_to_set(rest, y + 1, updated)
     }
     _ -> result
   }
@@ -69,7 +73,7 @@ fn check_square(
     #(x + size - 2 * rotations, y + size),
     #(x - rotations, y + size - rotations),
   ]
-  list.all(corners, fn(p) { set.contains(trees, p) })
+  list.all(corners, set.contains(trees, _))
 }
 
 pub fn main() -> Nil {
@@ -80,8 +84,8 @@ pub fn main() -> Nil {
       string.to_graphemes(line)
       |> list.map(fn(char) { char == "#" })
     })
-  let width = list.count(lines, fn(_x) { True })
-  let trees = lists_to_set(lines, 0, set.new())
+  let width = list.length(lines)
+  let trees = convert_lists_to_set(lines)
   let part1 = count_squares(trees, width, False)
   io.println("Part1 " <> int.to_string(part1))
   let part2 = count_squares(trees, width, True)
