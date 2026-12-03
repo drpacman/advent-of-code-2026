@@ -3,6 +3,7 @@ import gleam/int
 import gleam/io
 import gleam/list
 import gleam/order
+import gleam/result
 import gleam/string
 import simplifile
 
@@ -17,7 +18,7 @@ fn result(input) {
 
 pub fn main() -> Nil {
   let assert Ok(text) = simplifile.read(from: "input/day1.txt")
-  let assert Ok(ids) = string.split(text, "\n") |> list.try_map(int.parse)
+  let ids = string.split(text, "\n") |> list.map(int.parse) |> result.values
   let sorted =
     list.sort(ids, int.compare)
     |> list.chunk(identity)
