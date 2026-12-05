@@ -62,61 +62,43 @@ fn to_digit(d: String) -> Int {
   int.parse(d) |> result.unwrap(-1)
 }
 
-fn calculate(instructions: List(fn(Int) -> Int)) -> Int {
-  list.fold(instructions, 0, fn(input, ins) { ins(input) })
+fn apply(input: set.Set(Int), instructions: List(Instruction)) -> set.Set(Int) {
+  set.fold(input, set.new(), fn(results, x) {
+    let next =
+      list.map(instructions, fn(ins) { ins(x) })
+      |> list.filter(fn(x) { x < 10_000 && x >= 0 })
+    set.union(results, set.from_list(next))
+  })
 }
 
-fn permutations(
-  current: List(Instruction),
-  available: List(Instruction),
-  depth: Int,
-  result: List(Int),
-) -> List(Int) {
+fn part1(input: set.Set(Int), depth: Int, instructions: List(Instruction)) {
   case depth {
-    4 -> result
-    _ -> {
-      list.map(available, fn(ins) {
-        let next = list.append(current, [ins])
-        permutations(
-          next,
-          available,
-          depth + 1,
-          list.append(result, [calculate(next)]),
-        )
-      })
-      |> list.flatten
-    }
+    0 -> input
+    _ -> part1(apply(input, instructions), depth - 1, instructions)
   }
 }
 
-fn sum_results(results: set.Set(Int)) -> String {
-  set.fold(results, 0, fn(sum, x) { sum + x }) |> int.to_string
-}
-
-fn converge(
-  input: set.Set(Int),
-  instructions: List(Instruction),
-) -> set.Set(Int) {
-  let next =
-    set.fold(input, set.new(), fn(results, x) {
-      let next =
-        list.map(instructions, fn(ins) { ins(x) })
-        |> list.filter(fn(x) { x < 10_000 && x >= 0 })
-      set.union(results, set.from_list(next))
-    })
+fn part2(input: set.Set(Int), instructions: List(Instruction)) -> set.Set(Int) {
+  let next = apply(input, instructions)
   case set.difference(next, input) |> set.to_list {
     [] -> input
-    _ -> converge(next, instructions)
+    _ -> part2(next, instructions)
   }
+}
+
+fn sum_results(results: set.Set(Int)) -> Int {
+  set.fold(results, 0, fn(sum, x) { sum + x })
 }
 
 pub fn main() {
   let assert Ok(text) = simplifile.read("input/day5.txt")
   let raw_instructions = string.split(text, " ")
   let instructions = parse_instructions(raw_instructions)
-  let part1 = set.from_list(permutations([], instructions, 1, []))
-  io.println("Part 1 " <> sum_results(part1))
-  let part2 = converge(set.from_list([0]), instructions)
-  io.println("Part 2 " <> sum_results(part2))
-  Nil
+  let init = set.from_list([0])
+  io.println(
+    "Part 1 " <> { sum_results(part1(init, 3, instructions)) |> int.to_string },
+  )
+  io.println(
+    "Part 2 " <> { sum_results(part2(init, instructions)) |> int.to_string },
+  )
 }
