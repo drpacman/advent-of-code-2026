@@ -35,11 +35,9 @@ fn get_instruction_count(
 
 fn find_instruction(item: List(String), mask_len: Int) {
   let mask = list.repeat("?", mask_len)
-  let max = list.length(item)
   case get_instruction_count(item, mask_len, mask) {
     Ok(n) -> n
-    Error(_) if mask_len < max -> find_instruction(item, mask_len + 1)
-    _ -> panic
+    Error(_) -> find_instruction(item, mask_len + 1)
   }
 }
 
