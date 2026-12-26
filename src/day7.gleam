@@ -2,13 +2,14 @@ import gleam/dict
 import gleam/int
 import gleam/io
 import gleam/list
+import gleam/option.{type Option, None, Some}
 import gleam/result
 import gleam/string
 import simplifile
 
 /// A is at 10606,13707
 // B is +17,-161 from A
-// C is -91,+60 from D
+// C is -91,+60 from D.
 // E is at 10379,13888
 // G is +0,-0 from H
 // SHOVEL is between F and C
@@ -106,6 +107,18 @@ pub fn main() -> Nil {
       )
     _ -> panic
   }
+  // create dictionary of instructions keyed by co-ordinates
+  let entries =
+    list.map(dict.values(instructions), fn(ins) {
+      case ins {
+        At(id, coords) -> option.Some(#(coords, id))
+        _ -> None
+      }
+    })
+    |> echo
+    |> option.values
+  // |> dict.from_list
+  // |> list.fold(dict.new(), fn(lookup, ins) { lookup.ins(ins.co) })
 
   Nil
 }
